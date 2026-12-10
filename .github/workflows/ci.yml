@@ -94,22 +94,22 @@ jobs:
       - name: Put this image into the deployment 
         run: sed -i "s|image: .*|image: ${IMAGE}|" k8s/deployment.yaml
 
-      -name: Deploy to kind cluster
+      - name: Deploy to kind cluster
         run: |
           kubectl apply -f k8s/
           kubectl annotate deployment cicd-app kubernetes.io/change-cause="Deployed by GitHub Actions"
           kubectl rollout status deployment cicd-app
         
-      -name: Smoke test
+      - name: Smoke test
         run: |
           kubectl port-forward service/cicd-app-service 8080:80 &
           sleep 5
           curl -f http://localhost:8080/health
         
       - name: Debug 
-        if failure()
+        if: failure()
         run: |
-           kubectl get pods
+          kubectl get pods
           kubectl describe deployment cicd-app
           kubectl logs deployment/cicd-app --tail=50 || true
        
