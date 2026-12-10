@@ -92,7 +92,8 @@ jobs:
         run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}" >> "$GITHUB_ENV"
       
       - name: Put this image into the deployment 
-        run: sed -i "s|image: .*|image: ${IMAGE}|" k8s/deployment.yaml
+        run: |
+            sed -i "s|image: .*|image: ${IMAGE}|" k8s/deployment.yaml
 
       - name: Deploy to kind cluster
         run: |
