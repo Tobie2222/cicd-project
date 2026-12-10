@@ -1,9 +1,14 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: Deployment #Quản lý các Pod và replicas
 metadata:
   name: cicd-app
 spec:
   replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: cicd-app
@@ -14,6 +19,18 @@ spec:
     spec:
       containers:
         - name: cicd-app
-          image: ghcr.io/tobie2222/cicd-project:d1db63c0451cc7d9fc4302f6a4ae1cd3bde21598
+          image: ghcr.io/tobie2222/cicd-project:{{ github.sha }}
           ports:
             - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
